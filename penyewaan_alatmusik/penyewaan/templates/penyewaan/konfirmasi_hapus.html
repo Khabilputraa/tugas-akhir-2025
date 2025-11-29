@@ -1,0 +1,17 @@
+{% extends 'penyewaan/base.html' %}
+{% load static %}
+
+{% block title %}Konfirmasi Hapus{% endblock %}
+
+{% block content %}
+<div class="container-katalog" style="max-width: 600px; margin: auto; padding: 30px;">
+    <h2 style="text-align: center; margin-bottom: 20px; color: #dc3545;">Hapus Alat Musik</h2>
+    <p style="text-align: center; color: #333;">Apakah kamu yakin ingin menghapus <strong>{{ alat.nama }}</strong>?</p>
+
+    <form method="post" style="text-align: center; margin-top: 30px;">
+        {% csrf_token %}
+        <button type="submit" style="background: #dc3545; color: white; padding: 10px 20px; border: none; border-radius: 6px;">Ya, Hapus</button>
+        <a href="{% url 'admin_alat' %}" style="margin-left: 10px; color: #666;">Batal</a>
+    </form>
+</div>
+{% endblock %}

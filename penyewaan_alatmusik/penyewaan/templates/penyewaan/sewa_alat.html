@@ -1,0 +1,572 @@
+{% extends 'penyewaan/base.html' %}
+{% load static %}
+
+{% block title %}Form Sewa{% endblock %}
+
+{% block content %}
+<div class="container-katalog" style="max-width: 800px; margin: 0 auto; padding: 20px;">
+
+    {% if messages %}
+  {% for message in messages %}
+    <div style="background-color: #ffe6e6; color: #cc0000; padding: 12px 20px; border-radius: 6px; margin-bottom: 20px; font-weight: 500;">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+    <!-- Header Section -->
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="font-size: 2em; color: #333; margin-bottom: 10px;">Form Sewa Alat Musik</h2>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px;">
+            <img src="{{ alat.gambar.url }}" alt="{{ alat.nama }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 10px;">
+            <div style="text-align: left;">
+                <h3 style="margin: 0; color: #28a745;">{{ alat.nama }}</h3>
+                <p style="margin: 5px 0; color: #666;">Rp{{ alat.harga }}/hari</p>
+                <!-- Real-time Clock -->
+                <div style="font-size: 0.8em; color: #999; margin-top: 5px;">
+                    <span id="real-time-clock"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Price Calculator -->
+    <div id="price-calculator" style="background: linear-gradient(135deg, #28a745, #20c997); padding: 20px; border-radius: 15px; margin-bottom: 20px; color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h4 style="margin: 0 0 15px 0; text-align: center;">💰 Kalkulator Harga Real-time</h4>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <span style="font-size: 0.9em; opacity: 0.9;">Durasi Sewa:</span>
+                <div id="duration-display" style="font-size: 1.2em; font-weight: bold;">0 hari</div>
+            </div>
+            <div>
+                <span style="font-size: 0.9em; opacity: 0.9;">Total Harga:</span>
+                <div id="total-price" style="font-size: 1.5em; font-weight: bold;">Rp 0</div>
+            </div>
+        </div>
+        <div id="price-breakdown" style="margin-top: 15px; font-size: 0.9em; opacity: 0.9; text-align: center;">
+            Pilih tanggal untuk melihat perhitungan
+        </div>
+    </div>
+
+    <!-- Real-time Availability Check -->
+    <div id="availability-status" style="padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-weight: 500; display: none;">
+        <span id="availability-icon"></span>
+        <span id="availability-text"></span>
+    </div>
+
+    <!-- Form Section -->
+    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <!-- Progress Bar -->
+        <div style="margin-bottom: 25px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="font-size: 0.9em; color: #666;">Progress Pengisian Form:</span>
+                <span id="progress-percentage" style="font-size: 0.9em; font-weight: bold; color: #28a745;">0%</span>
+            </div>
+            <div style="background: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden;">
+                <div id="progress-bar" style="background: linear-gradient(90deg, #28a745, #20c997); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 20px;" id="sewa-form">
+            {% csrf_token %}
+            
+            {{ form.no_ktp.as_hidden }}
+
+            {% for field in form %}
+                {% if field.name != 'metode_pembayaran' and field.name != 'no_ktp' %}
+                <div style="margin-bottom: 15px;">
+                    <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 8px; color: #333; font-weight: 500;">
+                        {{ field.label }}
+                        {% if field.name == 'tanggal_awal' or field.name == 'tanggal_akhir' or field.name == 'nama' %}
+                        <span style="color: #dc3545;">*</span>
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <small style="display: block; margin-top: 5px; color: #666;">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                    <div style="color: #dc3545; font-size: 0.875em; margin-top: 5px;">
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Real-time validation feedback -->
+                    <div id="{{ field.name }}-feedback" class="field-feedback"></div>
+                </div>
+                {% endif %}
+            {% endfor %}
+            
+            <!-- Live Form Preview -->
+            <div id="form-preview" style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745; display: none;">
+                <h5 style="margin: 0 0 10px 0; color: #333;">📋 Preview Pemesanan:</h5>
+                <div id="preview-content" style="color: #666; line-height: 1.6; font-size: 0.9em;"></div>
+            </div>
+            
+            <!-- Tombol Submit -->
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button type="submit" id="submit-btn" style="
+                    flex: 2;
+                    background: #6c757d;
+                    color: white;
+                    padding: 15px 30px;
+                    border: none;
+                    border-radius: 8px;
+                    font-size: 1em;
+                    font-weight: 500;
+                    cursor: not-allowed;
+                    transition: all 0.3s ease;
+                    position: relative;
+                " disabled>
+                    <span id="submit-text">🛒 Pembayaran</span>
+                    <div id="submit-loader" style="display: none;">
+                        <div class="spinner"></div> Memproses...
+                    </div>
+                </button>
+                <a href="{% url 'detail_alat' alat.id %}" style="
+                    flex: 1;
+                    background: #f8f9fa;
+                    color: #666;
+                    padding: 15px 30px;
+                    text-decoration: none;
+                    border-radius: 8px;
+                    text-align: center;
+                    font-weight: 500;
+                    transition: all 0.3s ease;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                ">
+                    Batal
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Informasi Tambahan -->
+    <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+        <h4 style="color: #333; margin-bottom: 15px;">Informasi Penting:</h4>
+        <ul style="list-style: none; padding: 0; margin: 0; color: #666;">
+            <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                <span style="color: #28a745;">✓</span> Sewa minimum 1 hari
+            </li>
+            <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                <span style="color: #28a745;">✓</span> Pembayaran dapat dilakukan saat pengambilan
+            </li>
+            <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                <span style="color: #28a745;">✓</span> Wajib membawa KTP/kartu identitas
+            </li>
+        </ul>
+    </div>
+
+</div>
+
+<style>
+    /* Style untuk input fields */
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="number"],
+    input[type="file"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: #28a745;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+
+    /* Valid input style */
+    input.valid,
+    textarea.valid,
+    select.valid {
+        border-color: #28a745;
+        background-color: #f8fff9;
+    }
+
+    /* Invalid input style */
+    input.invalid,
+    textarea.invalid,
+    select.invalid {
+        border-color: #dc3545;
+        background-color: #fff8f8;
+    }
+
+    /* Field feedback styles */
+    .field-feedback {
+        font-size: 0.875em;
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+        display: none;
+    }
+
+    .field-feedback.show {
+        display: block;
+    }
+
+    .field-feedback.valid {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .field-feedback.invalid {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+
+    /* Submit button active state */
+    #submit-btn.active {
+        background: #28a745 !important;
+        cursor: pointer !important;
+    }
+
+    #submit-btn.active:hover {
+        background: #218838 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Availability status styles */
+    .available {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .unavailable {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .checking {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #faeeba;
+    }
+
+    /* Spinner animation */
+    .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s ease-in-out infinite;
+        margin-right: 8px;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Pulse animation for real-time elements */
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+
+    /* Hover effects */
+    button[type="submit"]:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    a[href*='detail_alat']:hover {
+        background: #e2e6ea;
+        color: #333;
+        transform: translateY(-2px);
+    }
+
+    /* File upload hover effect */
+    .file-upload-container label:hover {
+        border-color: #28a745 !important;
+        background-color: #f8fff9 !important;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .container-katalog {
+            padding: 10px;
+        }
+
+        button[type="submit"],
+        a[href*='detail_alat'] {
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        #price-calculator > div:first-child {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration - Mengambil harga dari Django template
+    const alatHargaText = "{{ alat.harga|escapejs }}";
+    const alatHarga = parseInt(alatHargaText.replace(/[^\d]/g, '')) || 0;
+    const alatNama = "{{ alat.nama|escapejs }}";
+    
+    // DOM elements
+    const form = document.getElementById('sewa-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const submitLoader = document.getElementById('submit-loader');
+    
+    // Real-time elements
+    const durationDisplay = document.getElementById('duration-display');
+    const totalPriceDisplay = document.getElementById('total-price');
+    const priceBreakdown = document.getElementById('price-breakdown');
+    const availabilityStatus = document.getElementById('availability-status');
+    const availabilityIcon = document.getElementById('availability-icon');
+    const availabilityText = document.getElementById('availability-text');
+    const progressBar = document.getElementById('progress-bar');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const formPreview = document.getElementById('form-preview');
+    const previewContent = document.getElementById('preview-content');
+    const realTimeClock = document.getElementById('real-time-clock');
+    
+    // Get form inputs
+    const namaInput = form.querySelector('input[name="nama"]');
+    const tanggalAwalInput = form.querySelector('input[name="tanggal_awal"]');
+    const tanggalAkhirInput = form.querySelector('input[name="tanggal_akhir"]');
+    
+    // Form validation state
+    let validationState = {
+        tanggal_awal: false,
+        tanggal_akhir: false,
+    };
+    
+    // Real-time clock
+    function updateClock() {
+        const now = new Date();
+        const options = {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        };
+        if (realTimeClock) {
+            realTimeClock.textContent = now.toLocaleString('id-ID', options) + ' WIB';
+        }
+    }
+    
+    // Update clock every second
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    // Format number to Indonesian currency
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(amount);
+    }
+    
+    // Calculate rental duration and price
+    function calculateRental() {
+        if (!tanggalAwalInput || !tanggalAkhirInput) return;
+        
+        const startDate = tanggalAwalInput.value;
+        const endDate = tanggalAkhirInput.value;
+        
+        if (!startDate || !endDate) {
+            durationDisplay.textContent = '0 hari';
+            totalPriceDisplay.textContent = 'Rp 0';
+            priceBreakdown.textContent = 'Pilih tanggal untuk melihat perhitungan';
+            return;
+        }
+        
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const diffTime = end - start;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 0) {
+            durationDisplay.textContent = 'Invalid';
+            totalPriceDisplay.textContent = 'Error';
+            priceBreakdown.textContent = 'Tanggal akhir harus setelah tanggal awal';
+            return;
+        }
+        
+        const duration = diffDays === 0 ? 1 : diffDays; // Minimum 1 day
+        const totalPrice = duration * alatHarga;
+        
+        durationDisplay.textContent = `${duration} hari`;
+        totalPriceDisplay.textContent = formatCurrency(totalPrice);
+        priceBreakdown.textContent = `${formatCurrency(alatHarga)} × ${duration} hari = ${formatCurrency(totalPrice)}`;
+        
+        // Add pulse animation to price display
+        totalPriceDisplay.classList.add('pulse');
+        setTimeout(() => totalPriceDisplay.classList.remove('pulse'), 2000);
+    }
+    
+    // Check availability (simulated)
+    function checkAvailability() {
+        if (!tanggalAwalInput || !tanggalAkhirInput || !availabilityStatus) return;
+        
+        const startDate = tanggalAwalInput.value;
+        const endDate = tanggalAkhirInput.value;
+        
+        if (!startDate || !endDate) {
+            availabilityStatus.style.display = 'none';
+            return;
+        }
+        
+        // Show checking status
+        availabilityStatus.style.display = 'block';
+        availabilityStatus.className = 'checking';
+        availabilityIcon.textContent = '⏳';
+        availabilityText.textContent = 'Memeriksa ketersediaan...';
+        
+        // Simulate API call delay
+        setTimeout(() => {
+            // Simple availability logic (80% chance available)
+            const isAvailable = Math.random() > 0.2;
+            
+            if (isAvailable) {
+                availabilityStatus.className = 'available';
+                availabilityIcon.textContent = '✅';
+                availabilityText.textContent = `${alatNama} tersedia untuk tanggal yang dipilih`;
+            } else {
+                availabilityStatus.className = 'unavailable';
+                availabilityIcon.textContent = '❌';
+                availabilityText.textContent = `${alatNama} tidak tersedia untuk tanggal yang dipilih`;
+            }
+        }, 1500);
+    }
+    
+    // Validate individual field
+    function validateField(field, value) {
+        if (!field) return false;
+        
+        const feedback = document.getElementById(`${field.name || field.id}-feedback`);
+        let isValid = false;
+        let message = '';
+        
+        const fieldName = field.name || field.id;
+        
+        switch(fieldName) {
+            case 'nama':
+                isValid = value.length > 0;
+                message = isValid ? '✅ Nama valid' : '❌ Nama tidak boleh kosong';
+                break;
+                
+            case 'tanggal_awal':
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const selectedDate = new Date(value);
+                isValid = value && selectedDate >= today;
+                message = isValid ? '✅ Tanggal mulai valid' : '❌ Tanggal mulai tidak boleh kurang dari hari ini';
+                break;
+                
+            case 'tanggal_akhir':
+                const startDate = tanggalAwalInput ? tanggalAwalInput.value : null;
+                if (startDate && value) {
+                    const start = new Date(startDate);
+                    const end = new Date(value);
+                    isValid = end >= start;
+                    message = isValid ? '✅ Tanggal selesai valid' : '❌ Tanggal selesai harus setelah tanggal mulai';
+                } else {
+                    isValid = !!value;
+                    message = isValid ? '✅ Tanggal selesai valid' : '❌ Pilih tanggal selesai';
+                }
+                break;
+        }
+        
+        // Update field appearance
+        if (isValid) {
+            field.classList.remove('invalid');
+            field.classList.add('valid');
+        } else {
+            field.classList.remove('valid');
+            field.classList.add('invalid');
+        }
+        
+        // Update feedback
+        if (feedback) {
+            feedback.textContent = message;
+            feedback.className = `field-feedback show ${isValid ? 'valid' : 'invalid'}`;
+        }
+
+        // Update validation state
+        if (fieldName in validationState) {
+            validationState[fieldName] = isValid;
+        }
+
+        return isValid;
+    }
+
+    // Update progress bar & form preview
+    function updateProgress() {
+        const totalFields = Object.keys(validationState).length;
+        const validFields = Object.values(validationState).filter(Boolean).length;
+        const percentage = Math.round((validFields / totalFields) * 100);
+
+        progressBar.style.width = `${percentage}%`;
+        progressPercentage.textContent = `${percentage}%`;
+
+        if (percentage === 100) {
+            submitBtn.classList.add('active');
+            submitBtn.disabled = false;
+            submitText.textContent = '🛒 Sewa Sekarang';
+        } else {
+            submitBtn.classList.remove('active');
+            submitBtn.disabled = true;
+            submitText.textContent = '🛒 Lengkapi Form Terlebih Dahulu';
+        }
+
+        // Show live preview if at least some valid data
+        if (validFields > 1) {
+            formPreview.style.display = 'block';
+            previewContent.innerHTML = `
+                <strong>Nama:</strong> ${namaInput.value}<br>
+                <strong>Tanggal Sewa:</strong> ${tanggalAwalInput.value} s.d. ${tanggalAkhirInput.value}
+            `;
+        } else {
+            formPreview.style.display = 'none';
+        }
+    }
+
+    // Add event listeners
+    [namaInput, tanggalAwalInput, tanggalAkhirInput].forEach(field => {
+        if (field) {
+            field.addEventListener('input', (e) => {
+                validateField(e.target, e.target.value);
+                calculateRental();
+                checkAvailability();
+                updateProgress();
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

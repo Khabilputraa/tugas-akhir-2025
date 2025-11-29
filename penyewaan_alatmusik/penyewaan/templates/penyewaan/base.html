@@ -1,0 +1,681 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Penyewaan Alat Musik{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <!-- Logo Section -->
+                <div class="nav-logo">
+                    <a href="{% url 'beranda' %}" class="logo">
+                        <div class="logo-icon">🎵</div>
+                        <div class="logo-text">
+                            <span class="logo-main">Paranada</span>
+                            <span class="logo-sub">Musik</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Navigation Links -->
+                <ul class="nav-links">
+                    <li><a href="{% url 'beranda' %}" class="nav-link">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-text">BERANDA</span>
+                    </a></li>
+                    <li><a href="{% url 'katalog' %}" class="nav-link">
+                        <span class="nav-icon">🎸</span>
+                        <span class="nav-text">KATALOG</span>
+                    </a></li>
+                    <li>
+                        {% if alat_id %}
+                        <a href="{% url 'sewa_alat' alat.id %}" class="nav-link">
+                            <span class="nav-icon">🎵</span>
+                            <span class="nav-text">SEWA</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'katalog' %}" class="nav-link">
+                            <span class="nav-icon">🎵</span>
+                            <span class="nav-text">SEWA</span>
+                        </a>
+                    {% endif %}
+                    </li>
+                    <li><a href="{% url 'kontak' %}" class="nav-link">
+                        <span class="nav-icon">📞</span>
+                        <span class="nav-text">KONTAK</span>
+                    </a></li>
+                    {% if user.is_authenticated %}
+                    <li>
+                        <a href="#" class="nav-link logout-link" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
+                            <span class="nav-text">LOGOUT</span>
+                        </a>
+                        <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+                            {% csrf_token %}
+                        </form>
+                    </li>
+                {% else %}
+                    <li>
+                        <a href="{% url 'login' %}" class="nav-link">
+                            <span class="nav-icon"><i class="fas fa-sign-in-alt"></i></span>
+                            <span class="nav-text">LOGIN</span>
+                        </a>
+                    </li>
+                {% endif %}
+                </ul>
+
+                <!-- Mobile Menu Toggle -->
+                <div class="mobile-toggle" onclick="toggleMobileMenu()">
+                    <span class="hamburger"></span>
+                    <span class="hamburger"></span>
+                    <span class="hamburger"></span>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div class="mobile-menu" id="mobileMenu">
+                <div class="mobile-menu-content">
+                    <a href="{% url 'beranda' %}" class="mobile-link">
+                        <span class="mobile-icon">🏠</span>
+                        <span>BERANDA</span>
+                    </a>
+                    <a href="{% url 'katalog' %}" class="mobile-link">
+                        <span class="mobile-icon">🎸</span>
+                        <span>KATALOG</span>
+                    </a>
+                    <a href="{% url 'kontak' %}" class="mobile-link">
+                        <span class="mobile-icon">📞</span>
+                        <span>KONTAK</span>
+                    </a>
+                    <div class="mobile-cta">
+                        <button class="mobile-cta-btn">
+                            <span>🎵</span>
+                            Sewa Sekarang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Konten halaman -->
+    <main class="content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <!-- Footer Top -->
+            <div class="footer-top">
+                <!-- Company Info -->
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <div class="footer-logo-icon">🎵</div>
+                        <div class="footer-logo-text">
+                            <h3>Paranada Musik</h3>
+                            <p>Penyewaan Alat Musik Terpercaya</p>
+                        </div>
+                    </div>
+                    <p class="footer-description">
+                        Kami menyediakan layanan penyewaan alat musik berkualitas tinggi dengan harga terjangkau. 
+                        Wujudkan impian musik Anda bersama kami!
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon facebook">📘</a>
+                        <a href="#" class="social-icon instagram">📷</a>
+                        <a href="#" class="social-icon youtube">📺</a>
+                        <a href="#" class="social-icon whatsapp">💬</a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="footer-section">
+                    <h4 class="footer-title">Menu Utama</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'beranda' %}">🏠 Beranda</a></li>
+                        <li><a href="{% url 'katalog' %}">🎸 Katalog Alat Musik</a></li>
+                        <li><a href="{% url 'kontak' %}">📞 Hubungi Kami</a></li>
+                    </ul>
+                </div>
+
+                <!-- Services -->
+                <div class="footer-section">
+                    <h4 class="footer-title">Layanan Kami</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">🎸 Sewa Gitar</a></li>
+                        <li><a href="#">🎹 Sewa Keyboard</a></li>
+                        <li><a href="#">🥁 Sewa Drum</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="footer-section">
+                    <h4 class="footer-title">Kontak</h4>
+                    <div class="footer-contact">
+                        <div class="contact-item">
+                            <span class="contact-icon">📍</span>
+                            <span> Jl. Letjend Suprapto No.156, Wangon, Kec. Banjarnegara, Kab. Banjarnegara, Jawa Tengah 53417</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-icon">📞</span>
+                            <span>0812-3456-7890</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-icon">✉️</span>
+                            <span>paranadamusik@gmail.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-icon">🕒</span>
+                            <span>Sen-Sab: 09.00-21.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p class="copyright">
+                        &copy; 2025 <strong>Paranada Musik</strong> - Sistem Penyewaan Alat Musik Online. 
+                        Semua hak cipta dilindungi.
+                    </p>
+                    <div class="footer-bottom-links">
+                        <a href="#" onclick="showModal('privacy')">Kebijakan Privasi</a>
+                        <a href="#" onclick="showModal('terms')">Syarat & Ketentuan</a>
+                        <a href="#" onclick="showModal('faq')">FAQ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Top Button -->
+        <button class="back-to-top" id="backToTop" onclick="scrollToTop()">
+            <span>↑</span>
+        </button>
+    </footer>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header" onclick="toggleChatbot()">
+            <div class="chatbot-avatar">🤖</div>
+            <div class="chatbot-info">
+                <h4>Asisten Paranada</h4>
+                <p class="chatbot-status">Online</p>
+            </div>
+            <div class="chatbot-toggle">
+                <i class="fas fa-chevron-down" id="chatbotToggleIcon"></i>
+            </div>
+        </div>
+        
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Halo! Saya Asisten Paranada. Ada yang bisa saya bantu? 😊</p>
+                        <span class="message-time">Sekarang</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-questions">
+                <p>Pertanyaan Populer:</p>
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="askQuestion('Bagaimana cara menyewa?')">Cara Menyewa</button>
+                    <button class="quick-btn" onclick="askQuestion('Berapa harga sewa?')">Harga Sewa</button>
+                    <button class="quick-btn" onclick="askQuestion('Jam operasional?')">Jam Buka</button>
+                    <button class="quick-btn" onclick="askQuestion('Lokasi toko?')">Lokasi</button>
+                    <button class="quick-btn" onclick="askQuestion('Pembayaran?')">Pembayaran</button>
+                </div>
+            </div>
+            
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="Ketik pertanyaan Anda..." onkeypress="handleChatEnter(event)">
+                <button onclick="sendMessage()" class="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Floating Button -->
+    <div class="chatbot-float" onclick="openChatbot()" id="chatbotFloat">
+        <div class="float-icon">💬</div>
+        <div class="float-notification" id="floatNotification">1</div>
+    </div>
+
+    <!-- Chatbot Styles -->
+    <style>
+        /* Chatbot Styles */
+        .chatbot-float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+        }
+
+        .float-icon {
+            font-size: 24px;
+            color: white;
+        }
+
+        .float-notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1001;
+            transform: translateY(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .chatbot-container.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .chatbot-avatar {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .chatbot-info h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .chatbot-status {
+            font-size: 12px;
+            opacity: 0.8;
+            margin: 0;
+        }
+
+        .chatbot-toggle {
+            margin-left: auto;
+        }
+
+        .chatbot-body {
+            height: calc(100% - 70px);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-body.collapsed {
+            height: 0;
+            overflow: hidden;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: flex-start;
+        }
+
+        .bot-message .message-avatar {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .user-message {
+            flex-direction: row-reverse;
+        }
+
+        .user-message .message-content {
+            background: #667eea;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .user-message .message-avatar {
+            font-size: 20px;
+            margin-left: 10px;
+        }
+
+        .message-content {
+            background: #f1f3f4;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+
+        .message-content p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .quick-questions {
+            padding: 0 15px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .quick-questions p {
+            font-size: 12px;
+            color: #666;
+            margin: 0 0 10px 0;
+        }
+
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .quick-btn {
+            background: #f1f3f4;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #eee;
+            align-items: center;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            background: #5a67d8;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .chatbot-container {
+                width: calc(100vw - 40px);
+                height: 400px;
+                bottom: 90px;
+                right: 20px;
+            }
+            
+            .chatbot-float {
+                bottom: 20px;
+            }
+        }
+    </style>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const toggle = document.querySelector('.mobile-toggle');
+            mobileMenu.classList.toggle('active');
+            toggle.classList.toggle('active');
+        }
+
+        // Back to Top
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Show Back to Top Button
+        window.addEventListener('scroll', function() {
+            const backToTop = document.getElementById('backToTop');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        // Active Navigation Link
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link, .mobile-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Modal Functions (placeholder)
+        function showModal(type) {
+            alert('Modal ' + type + ' akan ditampilkan. Implementasi dapat ditambahkan sesuai kebutuhan.');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const toggle = document.querySelector('.mobile-toggle');
+            
+            if (!mobileMenu.contains(event.target) && !toggle.contains(event.target)) {
+                mobileMenu.classList.remove('active');
+                toggle.classList.remove('active');
+            }
+        });
+
+        // Chatbot Functions
+        const faqData = {
+            'cara menyewa': 'Untuk menyewa alat musik: 1) Lihat katalog kami, 2) Pilih alat yang diinginkan, 3) Hubungi kami via WhatsApp/telepon, 4) Tentukan tanggal sewa, 5) Bayar DP, 6) Alat siap digunakan!',
+            'harga sewa': 'Harga sewa bervariasi: Gitar akustik Rp25.000/hari, Keyboard Rp50.000/hari, Drum set Rp75.000/hari, Sound system Rp100.000/hari. Harga sudah termasuk pick-up dan return dalam radius 5km.',
+            'jam operasional': 'Kami buka Senin-Sabtu pukul 09.00-21.00 WIB. Minggu tutup. Untuk emergency atau kebutuhan mendesak, bisa hubungi via WhatsApp.',
+            'lokasi toko': 'Jl. Letjend Suprapto No.156, Wangon, Kec. Banjarnegara, Kab. Banjarnegara, Jawa Tengah 53417',
+            'syarat sewa': 'Syarat sewa: KTP/identitas, DP 50% dari harga sewa, jaminan (bisa KTP/BPKB), kondisi alat harus dijaga baik. Denda kerusakan sesuai tingkat kerusakan.',
+            'lama sewa': 'Minimal sewa 1 hari. Maksimal 30 hari. Ada diskon untuk sewa mingguan (10%) dan bulanan (20%). Perpanjangan bisa dilakukan dengan konfirmasi H-1.',
+            'pengiriman': 'Layanan antar-jemput GRATIS radius 5km dari toko. Di luar radius dikenakan biaya Rp10.000/km. Pengiriman bisa dijadwalkan sesuai kebutuhan Anda.',
+            'kontak': 'Hubungi kami: WhatsApp: 0812-3456-7890, Telepon: (0341) 123456, Email: paranadamusik@gmail.com. Tim kami siap membantu 24/7 via WhatsApp!',
+            'pembayaran' : 'Untuk pembayaran, silakan hubungi penyedia sewa kami terlebih dahulu melalui WhatsApp. Tim kami akan memberikan detail rekening atau metode pembayaran lainnya setelah jadwal sewa dikonfirmasi.',
+        };
+
+        function openChatbot() {
+            const container = document.getElementById('chatbotContainer');
+            const floatBtn = document.getElementById('chatbotFloat');
+            const notification = document.getElementById('floatNotification');
+            
+            container.classList.add('active');
+            floatBtn.style.display = 'none';
+            notification.style.display = 'none';
+        }
+
+        function toggleChatbot() {
+            const body = document.getElementById('chatbotBody');
+            const icon = document.getElementById('chatbotToggleIcon');
+            const container = document.getElementById('chatbotContainer');
+            const floatBtn = document.getElementById('chatbotFloat');
+            
+            if (body.classList.contains('collapsed')) {
+                body.classList.remove('collapsed');
+                icon.className = 'fas fa-chevron-down';
+            } else {
+                body.classList.add('collapsed');
+                icon.className = 'fas fa-chevron-up';
+                setTimeout(() => {
+                    container.classList.remove('active');
+                    floatBtn.style.display = 'flex';
+                }, 300);
+            }
+        }
+
+        function askQuestion(question) {
+            const input = document.getElementById('chatbotInput');
+            input.value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            
+            // Clear input
+            input.value = '';
+            
+            // Get bot response
+            setTimeout(() => {
+                const response = getBotResponse(message);
+                addMessage(response, 'bot');
+            }, 500);
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            const currentTime = new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${sender === 'user' ? '👤' : '🤖'}</div>
+                <div class="message-content">
+                    <p>${text}</p>
+                    <span class="message-time">${currentTime}</span>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getBotResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Check for keywords in FAQ
+            for (const [key, value] of Object.entries(faqData)) {
+                if (lowerMessage.includes(key)) {
+                    return value;
+                }
+            }
+            
+            // Default responses for common greetings
+            if (lowerMessage.includes('halo') || lowerMessage.includes('hai') || lowerMessage.includes('hello')) {
+                return 'Halo! Senang bertemu dengan Anda. Ada yang bisa saya bantu tentang penyewaan alat musik? 😊';
+            }
+            
+            if (lowerMessage.includes('terima kasih') || lowerMessage.includes('thanks')) {
+                return 'Sama-sama! Jika ada pertanyaan lain, jangan ragu untuk bertanya ya! 😊';
+            }
+            
+            // Default response
+            return 'Maaf, saya belum bisa menjawab pertanyaan itu. Coba tanyakan tentang: cara menyewa, harga, jam buka, lokasi, atau hubungi langsung tim kami di 0812-3456-7890 untuk bantuan lebih lanjut! 📞';
+        }
+
+        function handleChatEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Auto show chatbot notification
+        setTimeout(() => {
+            const notification = document.getElementById('floatNotification');
+            if (notification) {
+                notification.style.display = 'flex';
+            }
+        }, 3000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

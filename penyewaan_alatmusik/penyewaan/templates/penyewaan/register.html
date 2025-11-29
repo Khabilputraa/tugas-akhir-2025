@@ -1,0 +1,458 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <title>Register - Penyewaan Alat Musik</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 15px 0;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="music-pattern" patternUnits="userSpaceOnUse" width="20" height="20"><path d="M10 5l5 5-5 5-5-5z" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23music-pattern)"/></svg>');
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            overflow: hidden;
+            max-width: 750px; /* Dikecilkan dari 950px */
+            width: 90%;
+            min-height: auto; /* Tidak fixed height */
+            position: relative;
+            z-index: 1;
+        }
+
+        .side-panel {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px 25px; /* Dikecilkan dari 60px 40px */
+            flex: 0.8; /* Dikecilkan dari 1 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .music-icon {
+            font-size: 2.5rem; /* Dikecilkan dari 4rem */
+            margin-bottom: 15px; /* Dikecilkan dari 30px */
+            color: #ffd700;
+            animation: bounce 2s ease-in-out infinite;
+            z-index: 2;
+            position: relative;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .side-panel h2 {
+            font-size: 1.8rem; /* Dikecilkan dari 2.5rem */
+            margin-bottom: 12px; /* Dikecilkan dari 20px */
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            z-index: 2;
+            position: relative;
+        }
+
+        .side-panel p {
+            font-size: 0.95rem; /* Dikecilkan dari 1.2rem */
+            opacity: 0.9;
+            line-height: 1.5;
+            z-index: 2;
+            position: relative;
+        }
+
+        .form-container {
+            flex: 1.2; /* Diperbesar sedikit */
+            padding: 30px 35px; /* Dikecilkan dari 60px 50px */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-container h2 {
+            font-size: 1.8rem; /* Dikecilkan dari 2.2rem */
+            color: #2d3748;
+            margin-bottom: 20px; /* Dikecilkan dari 30px */
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 15px; /* Dikecilkan dari 25px */
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px; /* Dikecilkan dari 8px */
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 0.85rem; /* Dikecilkan dari 0.95rem */
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px 40px 12px 12px; /* Dikecilkan dari 16px 50px 16px 16px */
+            border: 2px solid #e2e8f0;
+            border-radius: 10px; /* Dikecilkan dari 12px */
+            font-size: 0.9rem; /* Dikecilkan dari 1rem */
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="password"]:focus,
+        .form-group input[type="file"]:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px); /* Dikecilkan dari -2px */
+        }
+
+        .form-group::after {
+            content: '';
+            position: absolute;
+            right: 12px; /* Dikecilkan dari 16px */
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px; /* Dikecilkan dari 20px */
+            height: 16px;
+            opacity: 0.4;
+        }
+
+        /* Icons for each input */
+        .form-group.username::after {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>') no-repeat center;
+        }
+
+        .form-group.password1::after,
+        .form-group.password2::after {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>') no-repeat center;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fed7d7, #feb2b2);
+            color: #c53030;
+            padding: 8px 12px; /* Dikecilkan dari 12px 16px */
+            border-radius: 6px; /* Dikecilkan dari 8px */
+            margin-bottom: 15px; /* Dikecilkan dari 20px */
+            border-left: 3px solid #e53e3e; /* Dikecilkan dari 4px */
+            font-size: 0.8rem; /* Dikecilkan dari 0.9rem */
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px; /* Dikecilkan dari 18px */
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px; /* Dikecilkan dari 12px */
+            font-size: 1rem; /* Dikecilkan dari 1.1rem */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px); /* Dikecilkan dari -2px */
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0; /* Dikecilkan dari 30px */
+            position: relative;
+            color: #a0aec0;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 15px; /* Dikecilkan dari 20px */
+            font-size: 0.8rem; /* Dikecilkan dari 0.9rem */
+        }
+
+        .register-link {
+            text-align: center;
+            color: #4a5568;
+            font-size: 0.85rem; /* Dikecilkan dari 0.95rem */
+        }
+
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .register-link a:hover {
+            color: #5a67d8;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+                margin: 15px;
+                min-height: auto;
+                max-width: 95%;
+            }
+
+            .side-panel {
+                padding: 25px 20px; /* Dikecilkan */
+                min-height: 150px; /* Dikecilkan */
+            }
+
+            .side-panel h2 {
+                font-size: 1.5rem; /* Dikecilkan */
+            }
+
+            .side-panel p {
+                font-size: 0.85rem; /* Dikecilkan */
+            }
+
+            .music-icon {
+                font-size: 2rem; /* Dikecilkan */
+            }
+
+            .form-container {
+                padding: 25px 20px; /* Dikecilkan */
+            }
+
+            .form-container h2 {
+                font-size: 1.5rem; /* Dikecilkan */
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading .submit-btn {
+            background: linear-gradient(135deg, #a0aec0, #cbd5e0);
+        }
+
+        button:focus,
+        input:focus,
+        a:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="side-panel">
+            <div class="music-icon">
+                <i class="fas fa-guitar"></i>
+            </div>
+            <h2>Gabung Sekarang!</h2>
+            <p>Buat akun dan mulai sewa alat musik impianmu.</p>
+        </div>
+
+        <div class="form-container">
+            <h2>Daftar Akun Baru</h2>
+
+            <form method="POST" enctype="multipart/form-data" id="registerForm" novalidate>
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+                <div class="error-message" style="display:none;" id="errorMessage">
+                    <i class="fas fa-exclamation-circle"></i> Ada kesalahan pada pengisian form.
+                </div>
+
+                <div class="form-group username">
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                    {% for error in form.username.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group password1">
+                    {{ form.password1.label_tag }}
+                    {{ form.password1 }}
+                    {% for error in form.password1.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group password2">
+                    {{ form.password2.label_tag }}
+                    {{ form.password2 }}
+                    {% for error in form.password2.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Tambahan data KTP -->
+                <div class="form-group">
+                    {{ form.no_ktp.label_tag }}
+                    {{ form.no_ktp }}
+                    {% for error in form.no_ktp.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.nama_ktp.label_tag }}
+                    {{ form.nama_ktp }}
+                    {% for error in form.nama_ktp.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.alamat_ktp.label_tag }}
+                    {{ form.alamat_ktp }}
+                    {% for error in form.alamat_ktp.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.foto_ktp.label_tag }}
+                    {{ form.foto_ktp }}
+                    {% for error in form.foto_ktp.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-user-plus"></i> Daftar Sekarang
+                </button>
+
+                <div class="divider"><span>atau</span></div>
+
+                <p class="register-link">
+                    Sudah punya akun? <a href="{% url 'login' %}">Login di sini</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Form loading effect
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const form = this;
+            const submitBtn = form.querySelector('.submit-btn');
+            const errorMsg = document.getElementById('errorMessage');
+
+            // Hide previous error message
+            errorMsg.style.display = 'none';
+
+            // Show loading state
+            form.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+        });
+
+        // Input focus effect
+        document.querySelectorAll('input[type="text"], input[type="password"]').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-1px)';
+            });
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

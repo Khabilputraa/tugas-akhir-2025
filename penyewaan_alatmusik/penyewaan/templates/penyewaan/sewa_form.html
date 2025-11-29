@@ -1,0 +1,12 @@
+{% extends 'penyewaan/base.html' %}
+{% block title %}Form Sewa{% endblock %}
+{% block content %}
+<div class="container-kontak">
+    <h2>Formulir Sewa untuk {{ alat.nama }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-kirim">Kirim</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'penyewaan/base.html' %}
+{% load static %}
+
+{% block title %}Detail Alat Musik{% endblock %}
+
+{% block content %}
+<div class="container-katalog">
+    <h2 class="judul">Detail Alat Musik</h2>
+    <div class="kartu" style="margin: 0 auto;">
+        {% if alat.gambar %}
+            <img src="{{ alat.gambar.url }}" alt="{{ alat.nama }}">
+        {% else %}
+            <img src="{% static 'img/default-instrument.jpg' %}" alt="{{ alat.nama }}">
+        {% endif %}
+        <h3>{{ alat.nama }}</h3>
+        <p>Harga sewa: Rp{{ alat.harga }}</p>
+        <p>Deskripsi belum tersedia.</p>
+        <a href="{% url 'sewa_alat' alat_id=alat.id %}" class="btn-sewa">Lanjut Ke Penyewaan</a>
+    </div>
+</div>
+{% endblock %}

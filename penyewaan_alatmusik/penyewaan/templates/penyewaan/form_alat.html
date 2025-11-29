@@ -1,0 +1,26 @@
+{% extends 'penyewaan/base.html' %}
+{% load static %}
+
+{% block title %}{{ judul }}{% endblock %}
+
+{% block content %}
+<div class="container-katalog" style="max-width: 600px; margin: auto; padding: 30px;">
+    <h2 style="text-align: center; margin-bottom: 30px;">{{ judul }}</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div style="margin-bottom: 20px;">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div style="color: red;">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 6px;">Simpan</button>
+        <a href="{% url 'admin_alat' %}" style="margin-left: 10px; color: #666;">Batal</a>
+    </form>
+</div>
+{% endblock %}

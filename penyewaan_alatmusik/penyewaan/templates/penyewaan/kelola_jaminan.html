@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Jaminan User</title>
+    <link rel="icon" href="🛡️" type="image/x-icon">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .admin-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .admin-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .admin-title {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin: 0;
+        }
+
+        .admin-title::before {
+            content: "🛡️ ";
+            margin-right: 10px;
+        }
+
+        .back-btn {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(116, 185, 255, 0.4);
+            border: none;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(116, 185, 255, 0.6);
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .modern-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modern-table th {
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modern-table td {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            vertical-align: top;
+        }
+
+        .modern-table tr:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .modern-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .status-completed {
+            background: linear-gradient(45deg, #fdcb6e, #e17055);
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-view {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            box-shadow: 0 2px 10px rgba(116, 185, 255, 0.3);
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(116, 185, 255, 0.5);
+        }
+
+        .btn-download {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0, 184, 148, 0.3);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state::before {
+            content: "🛡️";
+            font-size: 48px;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-details h4 {
+            margin: 0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .user-details p {
+            margin: 2px 0 0 0;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .alat-info {
+            background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .date-info {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .jaminan-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .jaminan-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .jaminan-ktp {
+            background: rgba(0, 184, 148, 0.1);
+            border-left: 3px solid #00b894;
+        }
+
+        .jaminan-uang {
+            background: rgba(253, 203, 110, 0.1);
+            border-left: 3px solid #fdcb6e;
+        }
+
+        .floating-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 700px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            position: relative;
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from {opacity: 0; transform: translateY(-30px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .modal-img-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .modal-img-container img {
+            max-width: 100%;
+            max-height: 500px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 15px;
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close:hover {
+            color: #333;
+            transform: scale(1.1);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .modal-body {
+            padding: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .modal-content {
+                margin: 20% auto;
+                width: 95%;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <!-- Floating Particles -->
+    <div class="floating-particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 0.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 1.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 2.5s;"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="admin-header">
+        <h1 class="admin-title">Kelola Jaminan User</h1>
+        <a href="{% url 'admin_alat' %}" class="back-btn">
+            ← Kembali ke Dashboard
+        </a>
+    </div>
+
+    <!-- Content Card -->
+    <div class="content-card">
+        <!-- Form Pencarian -->
+        <form method="get" style="margin-bottom: 20px;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Cari Berdasarkan ID sewa..."
+                style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #ccc; font-size: 14px;">
+        </form>
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>👤 Penyewa</th>
+                    <th>🎵 Alat Musik</th>
+                    <th>📅 Tanggal Sewa</th>
+                    <th>📄 Status</th>
+                    <th>🛡️ Jaminan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sewa in sewa_list %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ sewa.nama|first|upper }}</div>
+                            <div class="user-details">
+                                <h4>{{ sewa.nama }}</h4>
+                                <p>ID: {{ sewa.id }}</p>
+                                <p>{{ sewa.dibuat_pada|date:"d M Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="alat-info">
+                            {{ sewa.alat.nama }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-info">
+                            <strong>Mulai:</strong> {{ sewa.tanggal_awal|date:"d M Y" }}<br>
+                            <strong>Selesai:</strong> {{ sewa.tanggal_akhir|date:"d M Y" }}<br>
+                            <strong>Dibuat:</strong> {{ sewa.dibuat_pada|date:"d M Y H:i" }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if sewa.status_pembayaran == 'lunas' %}
+                            <span class="status-badge status-completed">Lunas</span>
+                        {% elif sewa.status_pembayaran == 'pending' %}
+                            <span class="status-badge status-active">Pending</span>
+                        {% else %}
+                            <span class="status-badge status-active">{{ sewa.status_pembayaran|title }}</span>
+                        {% endif %}
+                    </td>
+                <td>
+                    <div class="jaminan-info">
+                        {% if sewa.no_ktp %}
+                            <div class="jaminan-item jaminan-ktp">
+                                <span>✅ NIK: {{ sewa.no_ktp }}</span>
+                                {% if sewa.jaminan_ktp %}
+                                    <button class="btn btn-view" onclick="showKTPModal('{{ sewa.jaminan_ktp.url }}', '{{ sewa.nama }}')">
+                                        Lihat KTP
+                                    </button>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="jaminan-item" style="color: #999;">
+                                <span>❌ Belum Ada Jaminan</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        <div>Belum ada data jaminan yang tersimpan.</div>
+                        <div style="margin-top: 10px; font-size: 14px;">
+                            Data akan muncul setelah user melakukan penyewaan dengan jaminan KTP.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal untuk menampilkan KTP -->
+<div id="ktpModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-header">
+            <h2>Bukti KTP Penyewa</h2>
+        </div>
+        <div class="modal-body">
+            <p id="ktpPenyewaName" style="margin-bottom: 15px; font-size: 16px; color: #555;"></p>
+            <div class="modal-img-container">
+                <img id="ktpImageView" src="" alt="KTP Penyewa" style="max-width: 100%;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add hover effects to table rows
+        const tableRows = document.querySelectorAll('.modern-table tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 'none';
+            });
+        });
+
+        // Add click feedback to buttons
+        const buttons = document.querySelectorAll('.btn');
+        buttons.forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    });
+
+    // Fungsi untuk menampilkan modal KTP
+    function showKTPModal(ktpUrl, penyewaName) {
+        const modal = document.getElementById('ktpModal');
+        const imgElement = document.getElementById('ktpImageView');
+        const nameElement = document.getElementById('ktpPenyewaName');
+        
+        imgElement.src = ktpUrl;
+        nameElement.textContent = `KTP milik: ${penyewaName}`;
+        modal.style.display = 'block';
+        
+        // Tampilkan loading jika gambar sedang dimuat
+        imgElement.onload = function() {
+            imgElement.style.display = 'block';
+        };
+    }
+
+    // Fungsi untuk menutup modal
+    function closeModal() {
+        document.getElementById('ktpModal').style.display = 'none';
+    }
+
+    // Tutup modal ketika mengklik di luar konten modal
+    window.onclick = function(event) {
+        const modal = document.getElementById('ktpModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>
